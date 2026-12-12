@@ -1,23 +1,22 @@
-# ICORES 2027 paper 133: reproducibility
+# Avoiding Repeated Optimization in Conformal Inventory Planning
 
 These scripts regenerate the recorded runtime summaries for Tables 3 and 4
 and the calibration-window comparison in Section 6.2 of *Avoiding Repeated
 Optimization in Conformal Inventory Planning*.
 
-With Python 3.8+ and an authorized checkout of the
-[saved study records](https://github.com/jizeli-hub/workshop-lean-paper/tree/915f2a03b8863a316c03fa0906ea5feaa7f3bcae),
-run:
+With Python 3.8+ and authorized access to the saved study records, pass the
+directory containing each group of records:
 
 ```sh
-python3 scripts/summarize.py /path/to/workshop-lean-paper
+python3 scripts/summarize.py /path/to/rollout-records /path/to/series-scaling-records /path/to/window-records
 python3 -m unittest discover -s scripts -v
 ```
 
-The script reads the following files relative to the study checkout:
+The arguments, in order, must contain these files:
 
-- Table 3: `outputs/icores_revision_20261010/guarded_benchmark/{timings.csv,validation.json}`.
-- Table 4: `outputs/icores_series_scaling_20261028/tables/{timing_repeats.csv,preservation.csv}`.
-- Window comparison: `outputs/icores_window_sensitivity_20261208/{timing.csv,geometry.json,preservation.json}`.
+- Table 3: `timings.csv` and `validation.json`.
+- Table 4: `timing_repeats.csv` and `preservation.csv`.
+- Window comparison: `timing.csv`, `geometry.json`, and `preservation.json`.
 
 The JSON output contains medians, ranges and ratios of unrounded medians. It
 also checks that the saved selection-preservation comparisons passed. Common

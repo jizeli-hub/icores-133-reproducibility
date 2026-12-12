@@ -7,9 +7,6 @@ import math
 from pathlib import Path
 from statistics import median
 
-GUARDED = "outputs/icores_revision_20261010/guarded_benchmark"
-SCALING = "outputs/icores_series_scaling_20261028/tables"
-WINDOWS = "outputs/icores_window_sensitivity_20261208"
 METHODS = ("naive", "endpoint_path", "rank_path")
 
 
@@ -92,9 +89,7 @@ def matched_checks(rows, dimension, sizes, methods, check_key, method_key="strat
     return preservation([r[check_key] for r in rows])
 
 
-def report(root):
-    guarded, scaling, windows = (root / p for p in (GUARDED, SCALING, WINDOWS))
-
+def report(guarded, scaling, windows):
     grid_results = timing(guarded / "timings.csv", "denominator", (100, 200), METHODS,
                           "process_wall_seconds")
     grid_checks = [r for r in read_json(guarded / "validation.json")["comparisons"]
@@ -153,10 +148,13 @@ def report(root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("evidence_root", type=Path, help="local checkout containing the saved records")
+    parser.add_argument("rollout_records", type=Path, help="directory containing timings.csv and validation.json")
+    parser.add_argument("series_scaling_records", type=Path, help="directory containing timing_repeats.csv and preservation.csv")
+    parser.add_argument("window_records", type=Path, help="directory containing timing.csv, geometry.json and preservation.json")
     args = parser.parse_args()
     try:
-        print(json.dumps(report(args.evidence_root), indent=2, sort_keys=True, allow_nan=False))
+        print(json.dumps(report(args.rollout_records, args.series_scaling_records, args.window_records),
+                         indent=2, sort_keys=True, allow_nan=False))
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(1, "Cannot reproduce summaries: {}\n".format(error))
 
